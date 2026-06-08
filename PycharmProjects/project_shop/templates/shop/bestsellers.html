@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Best Sellers - E-Shop{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-warning text-dark py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4"><i class="fas fa-trophy"></i> Best Sellers</h1>
+        <p class="lead">Our most popular products loved by customers worldwide</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-filter"></i> Filter by Category</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="?category=all" class="list-group-item list-group-item-action">All Categories</a>
+                    {% for category in categories %}
+                    <a href="?category={{ category.slug }}" class="list-group-item list-group-item-action">
+                        {{ category.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Top Rated</h5>
+                </div>
+                <div class="card-body">
+                    {% for product in top_rated %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-2">#{{ forloop.counter }}</div>
+                        <div class="flex-grow-1">
+                            <a href="{{ product.get_absolute_url }}" class="text-decoration-none">
+                                <strong>{{ product.name|truncatechars:20 }}</strong>
+                                <div class="text-warning">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= product.average_rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </a>
+                        </div>
+                        <div>${{ product.price }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-crown"></i> Best Selling Products</h2>
+                <select class="form-select w-auto" id="sort-select">
+                    <option value="-total_sold">Best Selling</option>
+                    <option value="-average_rating">Top Rated</option>
+                    <option value="-created_at">Newest</option>
+                    <option value="price">Price: Low to High</option>
+                    <option value="-price">Price: High to Low</option>
+                </select>
+            </div>
+            
+            <div class="row" id="products-grid">
+                {% for product in best_sellers %}
+                <div class="col-md-4 mb-4">
+                    <div class="product-card bestseller-card">
+                        <div class="product-image">
+                            <a href="{{ product.get_absolute_url }}">
+                                {% if product.image and product.image.url %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="image-placeholder">
+                                        <i class="fas fa-crown fa-4x"></i>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <div class="bestseller-badge">
+                                <i class="fas fa-crown"></i> #{{ forloop.counter }} Best Seller
+                            </div>
+                            <div class="sales-count">
+                                <i class="fas fa-chart-line"></i> {{ product.total_sold }} sold
+                            </div>
+                        </div>
+                        <div class="product-info p-3">
+                            <h5 class="product-title">
+                                <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                            </h5>
+                            <div class="product-rating mb-2">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= product.average_rating %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star text-warning"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="text-muted">({{ product.total_reviews }})</span>
+                            </div>
+                            <div class="product-price">
+                                <span class="current-price">${{ product.price }}</span>
+                            </div>
+                            <div class="d-grid gap-2 mt-3">
+                                <button class="btn-add-cart add-to-cart" data-id="{{ product.id }}">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </button>
+                                <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-chart-line fa-3x mb-3"></i>
+                        <h4>No best sellers yet</h4>
+                        <p>Check back soon for popular products!</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bestseller-card {
+        border: 2px solid #ffc107;
+        position: relative;
+    }
+    
+    .bestseller-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        color: #333;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        z-index: 2;
+    }
+    
+    .sales-count {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 3px 10px;
+        border-radius: 5px;
+        font-size: 11px;
+    }
+    
+    .image-placeholder {
+        width: 100%;
+        height: 250px;
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .product-rating i {
+        font-size: 12px;
+    }
+</style>
+{% endblock %}

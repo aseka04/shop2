@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">Checkout</h1>
+    
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-truck"></i> Shipping Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="checkout-form">
+                        {% csrf_token %}
+                        
+                        {% if addresses %}
+                        <div class="mb-4">
+                            <label class="form-label">Select Saved Address</label>
+                            <div class="row">
+                                {% for address in addresses %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="card address-option">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input type="radio" name="shipping_address" value="{{ address.id }}" class="form-check-input" id="addr{{ address.id }}">
+                                                <label class="form-check-label" for="addr{{ address.id }}">
+                                                    <strong>{{ address.full_name }}</strong><br>
+                                                    {{ address.address_line1 }}<br>
+                                                    {{ address.city }}, {{ address.state }} {{ address.postal_code }}<br>
+                                                    {{ address.country }}<br>
+                                                    Phone: {{ address.phone_number }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <hr>
+                            <div class="form-check">
+                                <input type="radio" name="shipping_address" value="" class="form-check-input" id="newAddress">
+                                <label class="form-check-label" for="newAddress">
+                                    <strong>Add New Address</strong>
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div id="new-address-form" style="display: none;">
+                            <h6>New Address</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <input type="text" name="full_name" class="form-control" placeholder="Full Name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <input type="text" name="phone_number" class="form-control" placeholder="Phone Number">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <input type="text" name="address_line1" class="form-control" placeholder="Address Line 1">
+                            </div>
+                            <div class="mb-3">
+                                <input type="text" name="address_line2" class="form-control" placeholder="Address Line 2 (Optional)">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <input type="text" name="city" class="form-control" placeholder="City">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <input type="text" name="state" class="form-control" placeholder="State">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <input type="text" name="postal_code" class="form-control" placeholder="Postal Code">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <input type="text" name="country" class="form-control" placeholder="Country">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Payment Method</label>
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input type="radio" name="payment_method" value="cash_on_delivery" class="form-check-input" id="cod" checked>
+                                                <label class="form-check-label" for="cod">
+                                                    <i class="fas fa-money-bill"></i> Cash on Delivery
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input type="radio" name="payment_method" value="card" class="form-check-input" id="card">
+                                                <label class="form-check-label" for="card">
+                                                    <i class="fab fa-cc-visa"></i> Credit/Debit Card
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-check-circle"></i> Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Your Order</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart_items %}
+                                <tr>
+                                    <td>{{ item.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>${{ item.total }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2">Subtotal:</th>
+                                    <th>${{ cart_total }}</th>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">Shipping:</th>
+                                    <th>Free</th>
+                                </tr>
+                                <tr class="table-primary">
+                                    <th colspan="2">Total:</th>
+                                    <th class="h5">${{ cart_total }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .address-option {
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .address-option:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .address-option.selected {
+        border: 2px solid #28a745;
+    }
+</style>
+
+<script>
+    // Show/hide new address form
+    const newAddressRadio = document.getElementById('newAddress');
+    const newAddressForm = document.getElementById('new-address-form');
+    
+    if (newAddressRadio) {
+        newAddressRadio.addEventListener('change', function() {
+            newAddressForm.style.display = this.checked ? 'block' : 'none';
+        });
+    }
+    
+    // Address selection styling
+    document.querySelectorAll('.address-option').forEach(card => {
+        card.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+            document.querySelectorAll('.address-option').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+            
+            if (radio.value !== '') {
+                newAddressForm.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

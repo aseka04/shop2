@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Addresses - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> My Account</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-id-card"></i> Profile
+                    </a>
+                    <a href="{% url 'accounts:profile_edit' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'accounts:change_password' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-key"></i> Change Password
+                    </a>
+                    <a href="{% url 'accounts:address_list' %}" class="list-group-item list-group-item-action active">
+                        <i class="fas fa-map-marker-alt"></i> Addresses
+                    </a>
+                    <a href="{% url 'accounts:order_history' %}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-shopping-bag"></i> Order History
+                    </a>
+                    <a href="{% url 'accounts:logout' %}" class="list-group-item list-group-item-action text-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-map-marker-alt"></i> My Addresses</h4>
+                    <a href="{% url 'accounts:address_add' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-plus"></i> Add New Address
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if addresses %}
+                        <div class="row">
+                            {% for address in addresses %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card address-card {% if address.is_default %}border-primary{% endif %}">
+                                    <div class="card-body">
+                                        {% if address.is_default %}
+                                            <span class="badge bg-primary float-end">Default</span>
+                                        {% endif %}
+                                        <h6 class="card-title">{{ address.full_name }}</h6>
+                                        <p class="card-text small">
+                                            {{ address.address_line1 }}<br>
+                                            {% if address.address_line2 %}{{ address.address_line2 }}<br>{% endif %}
+                                            {{ address.city }}, {{ address.state }} {{ address.postal_code }}<br>
+                                            {{ address.country }}<br>
+                                            <strong>Phone:</strong> {{ address.phone_number }}<br>
+                                            <strong>Type:</strong> {{ address.get_address_type_display }}
+                                        </p>
+                                        <div class="btn-group w-100">
+                                            <a href="{% url 'accounts:address_edit' address.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <a href="{% url 'accounts:address_delete' address.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this address?')">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-map-marker-alt fa-4x text-muted mb-3"></i>
+                            <h5>No Addresses Found</h5>
+                            <p>You haven't added any addresses yet.</p>
+                            <a href="{% url 'accounts:address_add' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Your First Address
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .address-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .address-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .border-primary {
+        border: 2px solid #667eea;
+    }
+</style>
+{% endblock %}

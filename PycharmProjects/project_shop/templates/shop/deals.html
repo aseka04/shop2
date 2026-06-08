@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Best Deals - E-Shop{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-danger text-white py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4"><i class="fas fa-fire"></i> HOT DEALS!</h1>
+        <p class="lead">Limited time offers - Up to 70% off on selected items</p>
+        <div class="countdown-timer mt-4" id="countdown">
+            <div class="d-flex justify-content-center gap-4">
+                <div class="text-center">
+                    <div class="bg-white text-dark rounded p-3" style="min-width: 100px;">
+                        <span class="h2" id="days">00</span>
+                        <div>Days</div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-white text-dark rounded p-3" style="min-width: 100px;">
+                        <span class="h2" id="hours">00</span>
+                        <div>Hours</div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-white text-dark rounded p-3" style="min-width: 100px;">
+                        <span class="h2" id="minutes">00</span>
+                        <div>Minutes</div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="bg-white text-dark rounded p-3" style="min-width: 100px;">
+                        <span class="h2" id="seconds">00</span>
+                        <div>Seconds</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <h2 class="mb-4"><i class="fas fa-tags"></i> Today's Best Deals</h2>
+    
+    <div class="row">
+        {% for product in deals_products %}
+        <div class="col-md-3 mb-4">
+            <div class="product-card deal-card">
+                <div class="product-image position-relative">
+                    <a href="{{ product.get_absolute_url }}">
+                        {% if product.image and product.image.url %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="image-placeholder">
+                                <i class="fas fa-box fa-4x"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+                    {% if product.get_discount_percentage %}
+                        <div class="deal-badge">
+                            -{{ product.get_discount_percentage }}% OFF
+                        </div>
+                    {% endif %}
+                    <div class="flash-sale">
+                        <i class="fas fa-bolt"></i> FLASH SALE
+                    </div>
+                </div>
+                <div class="product-info p-3">
+                    <h5 class="product-title">
+                        <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                    </h5>
+                    <div class="product-price">
+                        <span class="current-price">${{ product.price }}</span>
+                        {% if product.compare_price %}
+                            <span class="old-price">${{ product.compare_price }}</span>
+                            <div class="saved-amount">Save ${{ product.compare_price|floatformat:2|add:product.price|floatformat:2 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 mt-3">
+                        <button class="btn-add-cart add-to-cart" data-id="{{ product.id }}">
+                            <i class="fas fa-shopping-cart"></i> Buy Now
+                        </button>
+                        <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-tag fa-3x mb-3"></i>
+                <h4>No deals available right now</h4>
+                <p>Check back later for amazing discounts!</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .deal-card {
+        border: 2px solid #ffc107;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .deal-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #dc3545;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+        z-index: 2;
+    }
+    
+    .flash-sale {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: #ffc107;
+        color: #333;
+        padding: 3px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    
+    .saved-amount {
+        font-size: 12px;
+        color: #28a745;
+        font-weight: bold;
+        margin-top: 5px;
+    }
+    
+    .image-placeholder {
+        width: 100%;
+        height: 250px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .image-placeholder i {
+        color: white;
+    }
+</style>
+
+<script>
+// Countdown timer for deals
+function startCountdown() {
+    // Set the date we're counting down to (24 hours from now)
+    var countDownDate = new Date();
+    countDownDate.setHours(countDownDate.getHours() + 24);
+    
+    var x = setInterval(function() {
+        var now = new Date().getTime();
+        var distance = countDownDate - now;
+        
+        var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        document.getElementById("days").innerHTML = days;
+        document.getElementById("hours").innerHTML = hours;
+        document.getElementById("minutes").innerHTML = minutes;
+        document.getElementById("seconds").innerHTML = seconds;
+        
+        if (distance < 0) {
+            clearInterval(x);
+            document.getElementById("countdown").innerHTML = "<h3>Deals Ended! Check back tomorrow!</h3>";
+        }
+    }, 1000);
+}
+
+startCountdown();
+</script>
+{% endblock %}

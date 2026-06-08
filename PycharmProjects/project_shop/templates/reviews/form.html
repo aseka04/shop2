@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Review{% else %}Write a Review{% endif %} - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        {% if is_edit %}
+                            <i class="fas fa-edit"></i> Edit Review
+                        {% else %}
+                            <i class="fas fa-star"></i> Write a Review
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <h5>{{ product.name }}</h5>
+                    <hr>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Rating</label>
+                            <div class="rating-input">
+                                {% for i in "12345"|make_list %}
+                                    <i class="far fa-star" data-rating="{{ forloop.counter }}"></i>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="rating" id="rating-value" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Review Title</label>
+                            <input type="text" name="title" class="form-control" value="{{ form.title.value|default:'' }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Your Review</label>
+                            <textarea name="comment" class="form-control" rows="5" required>{{ form.comment.value|default:'' }}</textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Submit Review
+                            </button>
+                            <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn btn-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rating-input i {
+        font-size: 30px;
+        cursor: pointer;
+        margin-right: 5px;
+        transition: color 0.3s;
+    }
+    
+    .rating-input i:hover,
+    .rating-input i.active {
+        color: #ffc107;
+    }
+</style>
+
+<script>
+document.querySelectorAll('.rating-input i').forEach(star => {
+    star.addEventListener('click', function() {
+        let rating = this.getAttribute('data-rating');
+        document.getElementById('rating-value').value = rating;
+        
+        document.querySelectorAll('.rating-input i').forEach(s => {
+            if (s.getAttribute('data-rating') <= rating) {
+                s.classList.remove('far');
+                s.classList.add('fas');
+                s.classList.add('active');
+            } else {
+                s.classList.remove('fas');
+                s.classList.remove('active');
+                s.classList.add('far');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.order_number }} - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Order #{{ order.order_number }}</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <strong>Order Date:</strong><br>
+                    {{ order.created_at|date:"F d, Y H:i" }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Status:</strong><br>
+                    <span class="badge bg-{{ order.get_status_badge_color }}">{{ order.get_status_display }}</span>
+                </div>
+                <div class="col-md-3">
+                    <strong>Payment:</strong><br>
+                    {{ order.payment_status|title }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Total:</strong><br>
+                    <span class="h5 text-primary">${{ order.total_amount }}</span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Shipping Address</h5>
+                    <p class="text-muted">{{ order.shipping_address|linebreaks }}</p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Order Items</h5>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>${{ item.price }}</td>
+                                <td>${{ item.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <a href="{% url 'orders:order_list' %}" class="btn btn-secondary">Back to Orders</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

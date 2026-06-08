@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmation - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-check-circle fa-5x text-success mb-3"></i>
+                    <h2>Thank You for Your Order!</h2>
+                    <p class="lead">Your order has been placed successfully.</p>
+                    
+                    <div class="alert alert-info">
+                        <strong>Order Number:</strong> {{ order.order_number }}<br>
+                        <strong>Order Date:</strong> {{ order.created_at|date:"F d, Y H:i" }}<br>
+                        <strong>Total Amount:</strong> ${{ order.total_amount }}
+                    </div>
+                    
+                    <p>We've sent a confirmation email to <strong>{{ order.email }}</strong></p>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View Order Details
+                        </a>
+                        <a href="{% url 'shop:product_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-shopping-bag"></i> Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

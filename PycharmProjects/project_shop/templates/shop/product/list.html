@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Products - E-Shop{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Our Products</h1>
+
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Categories</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'shop:product_list' %}" class="list-group-item list-group-item-action {% if not category %}active{% endif %}">
+                        All Products
+                    </a>
+                    {% for cat in categories %}
+                    <a href="{% url 'shop:product_list_by_category' cat.slug %}" class="list-group-item list-group-item-action {% if category.slug == cat.slug %}active{% endif %}">
+                        {{ cat.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Featured Products -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-star"></i> Featured</h5>
+                </div>
+                <div class="card-body">
+                    {% for product in featured_products %}
+                    <div class="featured-item mb-3">
+                        <a href="{{ product.get_absolute_url }}" class="d-flex align-items-center text-decoration-none">
+                            {% if product.image and product.image.url %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" width="60" height="60" style="object-fit: cover; border-radius: 8px;" class="me-2">
+                            {% else %}
+                                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center;" class="me-2">
+                                    <i class="fas fa-box text-white"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ product.name|truncatechars:20 }}</strong>
+                                <p class="text-primary mb-0">${{ product.price }}</p>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-md-9">
+            <div class="row">
+                {% for product in products %}
+                <div class="col-md-4 mb-4">
+                    <div class="product-card">
+                        <div class="product-image position-relative">
+                            <a href="{{ product.get_absolute_url }}">
+                                {% if product.image and product.image.url %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 250px; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 100%; height: 250px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-box fa-4x text-white"></i>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            {% if product.get_discount_percentage %}
+                                <span class="discount-badge">-{{ product.get_discount_percentage }}%</span>
+                            {% endif %}
+                            <button class="btn-add-wishlist wishlist-btn" data-id="{{ product.id }}">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="product-info">
+                            <h5 class="product-title">
+                                <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">{{ product.name }}</a>
+                            </h5>
+                            <div class="product-price">
+                                ${{ product.price }}
+                                {% if product.compare_price %}
+                                    <span class="old-price">${{ product.compare_price }}</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                {% if product.stock > 0 %}
+                                    <button class="btn-add-cart add-to-cart w-100" data-id="{{ product.id }}">
+                                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                                    </button>
+                                {% else %}
+                                    <button class="btn btn-secondary w-100" disabled>
+                                        <i class="fas fa-times-circle"></i> Out of Stock
+                                    </button>
+                                {% endif %}
+
+                                <!-- View Details Button -->
+                                <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-box-open fa-3x mb-3"></i>
+                        <h4>No products found</h4>
+                        <p>Check back later for new products!</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.previous_page_number }}">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in products.paginator.page_range %}
+                        {% if products.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ products.next_page_number }}">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+
+    .product-image {
+        position: relative;
+        overflow: hidden;
+        height: 250px;
+    }
+
+    .product-image a {
+        display: block;
+        height: 100%;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+
+    .discount-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        z-index: 2;
+    }
+
+    .btn-add-wishlist {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: white;
+        border: none;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-add-wishlist:hover {
+        background: #dc3545;
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .btn-add-wishlist i {
+        font-size: 18px;
+    }
+
+    .product-info {
+        padding: 15px;
+    }
+
+    .product-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        height: 40px;
+        overflow: hidden;
+    }
+
+    .product-title a:hover {
+        color: #667eea !important;
+    }
+
+    .product-price {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #28a745;
+        margin-bottom: 15px;
+    }
+
+    .old-price {
+        font-size: 0.9rem;
+        color: #999;
+        text-decoration: line-through;
+        margin-left: 8px;
+    }
+
+    .btn-add-cart {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 25px;
+        transition: all 0.3s;
+    }
+
+    .btn-add-cart:hover {
+        transform: scale(1.02);
+        box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+    }
+
+    .featured-item {
+        transition: transform 0.3s;
+    }
+
+    .featured-item:hover {
+        transform: translateX(5px);
+    }
+
+    .btn-outline-primary {
+        border-radius: 25px;
+        padding: 10px;
+        transition: all 0.3s;
+    }
+
+    .btn-outline-primary:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: transparent;
+        color: white;
+    }
+
+    .position-relative {
+        position: relative;
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Add to cart functionality
+    $('.add-to-cart').click(function(e) {
+        e.preventDefault();
+        var productId = $(this).data('id');
+        var button = $(this);
+
+        $.ajax({
+            url: '/cart/add/' + productId + '/',
+            method: 'POST',
+            data: {
+                'quantity': 1,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                button.html('<i class="fas fa-check"></i> Added!');
+                setTimeout(function() {
+                    button.html('<i class="fas fa-shopping-cart"></i> Add to Cart');
+                }, 2000);
+
+                if ($('#cart-count').length) {
+                    $('#cart-count').text(response.count);
+                }
+
+                showNotification('Product added to cart!', 'success');
+            },
+            error: function() {
+                showNotification('Error adding to cart', 'danger');
+            }
+        });
+    });
+
+    // Add to wishlist functionality
+    $('.wishlist-btn').click(function(e) {
+        e.preventDefault();
+        var productId = $(this).data('id');
+        var button = $(this);
+        var icon = button.find('i');
+
+        $.ajax({
+            url: '/wishlist/add/' + productId + '/',
+            method: 'POST',
+            data: {
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                icon.removeClass('far').addClass('fas').css('color', '#dc3545');
+                showNotification('Added to wishlist!', 'success');
+
+                setTimeout(function() {
+                    icon.removeClass('fas').addClass('far').css('color', '');
+                }, 2000);
+            },
+            error: function(xhr) {
+                if (xhr.status === 403) {
+                    showNotification('Please login to add to wishlist', 'warning');
+                } else {
+                    showNotification('Error adding to wishlist', 'danger');
+                }
+            }
+        });
+    });
+
+    function showNotification(message, type) {
+        var bgColor = type === 'success' ? '#28a745' : (type === 'danger' ? '#dc3545' : '#ffc107');
+        var textColor = type === 'warning' ? '#333' : 'white';
+
+        var notification = $(`
+            <div class="notification-toast" style="position: fixed; bottom: 20px; right: 20px; background: ${bgColor}; color: ${textColor}; padding: 12px 20px; border-radius: 8px; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,0.2); animation: slideIn 0.3s ease-out;">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : (type === 'danger' ? 'exclamation-circle' : 'info-circle')}"></i>
+                ${message}
+            </div>
+        `);
+
+        $('body').append(notification);
+
+        setTimeout(function() {
+            notification.fadeOut(300, function() {
+                $(this).remove();
+            });
+        }, 3000);
+    }
+});
+
+// Add animation keyframes
+$('head').append(`
+    <style>
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+`);
+</script>
+{% endblock %}
